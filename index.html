@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Movie Seat Selection</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #090014, #16002d, #05000b);
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 30px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1000px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 25px;
+            padding: 30px;
+            backdrop-filter: blur(15px);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            font-size: 35px;
+            color: #fff;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #bbb;
+        }
+
+        .movie-selection {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 25px;
+        }
+
+        select {
+            width: 300px;
+            padding: 13px 18px;
+            border: none;
+            outline: none;
+            border-radius: 12px;
+            background: #25113d;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .screen-container {
+            perspective: 600px;
+            margin: 30px auto 45px;
+            text-align: center;
+        }
+
+        .screen {
+            width: 80%;
+            height: 70px;
+            margin: auto;
+            background: linear-gradient(to bottom, #fff, #aaa);
+            border-radius: 50% 50% 10px 10px;
+            transform: rotateX(-45deg);
+            box-shadow: 0 10px 35px rgba(255, 255, 255, 0.35);
+        }
+
+        .screen-text {
+            margin-top: 15px;
+            color: #aaa;
+            letter-spacing: 4px;
+            font-size: 13px;
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #ccc;
+            font-size: 14px;
+        }
+
+        .legend-seat {
+            width: 18px;
+            height: 18px;
+            border-radius: 5px;
+        }
+
+        .available {
+            background: #eee;
+        }
+
+        .selected {
+            background: #6c5ce7;
+        }
+
+        .occupied {
+            background: #e74c3c;
+        }
+
+        .seating-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .row-label {
+            width: 25px;
+            color: #aaa;
+            font-weight: bold;
+        }
+
+        .seat {
+            width: 35px;
+            height: 32px;
+            background: #eee;
+            border-radius: 8px 8px 4px 4px;
+            cursor: pointer;
+            transition: 0.25s;
+            box-shadow: inset 0 -4px rgba(0, 0, 0, 0.15);
+        }
+
+        .seat:hover:not(.occupied) {
+            transform: scale(1.12);
+            background: #b9a9ff;
+        }
+
+        .seat.selected {
+            background: #6c5ce7;
+            box-shadow: 0 0 15px rgba(108, 92, 231, 0.8);
+            transform: scale(1.08);
+        }
+
+        .seat.occupied {
+            background: #e74c3c;
+            cursor: not-allowed;
+            opacity: 0.8;
+        }
+
+        .summary {
+            margin-top: 35px;
+            background: rgba(0, 0, 0, 0.25);
+            padding: 22px;
+            border-radius: 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .summary-info {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        .summary-box {
+            min-width: 120px;
+        }
+
+        .summary-box span {
+            display: block;
+            color: #999;
+            font-size: 13px;
+            margin-bottom: 5px;
+        }
+
+        .summary-box strong {
+            font-size: 22px;
+        }
+
+        #total {
+            color: #a99cff;
+        }
+
+        .book-btn {
+            border: none;
+            padding: 14px 30px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #6c5ce7, #9b59b6);
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .book-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(108, 92, 231, 0.5);
+        }
+
+        @media (max-width: 700px) {
+            body {
+                padding: 10px;
+            }
+
+            .container {
+                padding: 20px 10px;
+            }
+
+            .seat {
+                width: 27px;
+                height: 27px;
+            }
+
+            .row {
+                gap: 6px;
+            }
+
+            .screen {
+                width: 90%;
+            }
+
+            .summary {
+                justify-content: center;
+                text-align: center;
+            }
+
+            .summary-info {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>🎬 Movie Theater</h1>
+        <p>Select your seats and enjoy the show!</p>
+    </div>
+
+    <div class="movie-selection">
+        <select id="movie">
+            <option value="250">Avengers: Endgame - ₹250</option>
+            <option value="200">Spider-Man: No Way Home - ₹200</option>
+            <option value="300">Interstellar - ₹300</option>
+            <option value="220">The Batman - ₹220</option>
+        </select>
+    </div>
+
+    <div class="screen-container">
+        <div class="screen"></div>
+        <div class="screen-text">SCREEN</div>
+    </div>
+
+    <div class="legend">
+        <div class="legend-item">
+            <div class="legend-seat available"></div>
+            Available
+        </div>
+
+        <div class="legend-item">
+            <div class="legend-seat selected"></div>
+            Selected
+        </div>
+
+        <div class="legend-item">
+            <div class="legend-seat occupied"></div>
+            Occupied
+        </div>
+    </div>
+
+    <div class="seating-area" id="seatingArea">
+    </div>
+
+    <div class="summary">
+
+        <div class="summary-info">
+
+            <div class="summary-box">
+                <span>Selected Seats</span>
+                <strong id="count">0</strong>
+            </div>
+
+            <div class="summary-box">
+                <span>Seat Numbers</span>
+                <strong id="seats">None</strong>
+            </div>
+
+            <div class="summary-box">
+                <span>Total Price</span>
+                <strong id="total">₹0</strong>
+            </div>
+
+        </div>
+
+        <button class="book-btn" onclick="bookTickets()">
+            🎟️ Book Tickets
+        </button>
+
+    </div>
+
+</div>
+
+
+<script>
+
+    const seatingArea = document.getElementById("seatingArea");
+    const movie = document.getElementById("movie");
+
+    const count = document.getElementById("count");
+    const seatsDisplay = document.getElementById("seats");
+    const total = document.getElementById("total");
+
+    const rows = 6;
+    const seatsPerRow = 10;
+
+    // Some seats are already occupied
+    const occupiedSeats = [
+        "A3", "A4",
+        "B7", "B8",
+        "C2",
+        "D5", "D6",
+        "E9",
+        "F1", "F10"
+    ];
+
+    // Create seating layout
+    for (let r = 0; r < rows; r++) {
+
+        const row = document.createElement("div");
+        row.classList.add("row");
+
+        const rowLabel = document.createElement("div");
+        rowLabel.classList.add("row-label");
+        rowLabel.textContent = String.fromCharCode(65 + r);
+
+        row.appendChild(rowLabel);
+
+        for (let s = 1; s <= seatsPerRow; s++) {
+
+            const seat = document.createElement("div");
+
+            const seatNumber =
+                String.fromCharCode(65 + r) + s;
+
+            seat.classList.add("seat");
+
+            if (occupiedSeats.includes(seatNumber)) {
+                seat.classList.add("occupied");
+            }
+
+            seat.dataset.seat = seatNumber;
+
+            seat.addEventListener("click", function () {
+
+                if (seat.classList.contains("occupied")) {
+                    return;
+                }
+
+                seat.classList.toggle("selected");
+
+                updateSummary();
+            });
+
+            row.appendChild(seat);
+        }
+
+        seatingArea.appendChild(row);
+    }
+
+
+    // Update price and selected seats
+    function updateSummary() {
+
+        const selectedSeats =
+            document.querySelectorAll(".seat.selected");
+
+        const selectedSeatNumbers = [];
+
+        selectedSeats.forEach(seat => {
+            selectedSeatNumbers.push(seat.dataset.seat);
+        });
+
+        const price = Number(movie.value);
+
+        const totalPrice =
+            selectedSeats.length * price;
+
+        count.textContent = selectedSeats.length;
+
+        seatsDisplay.textContent =
+            selectedSeatNumbers.length > 0
+                ? selectedSeatNumbers.join(", ")
+                : "None";
+
+        total.textContent = "₹" + totalPrice;
+    }
+
+
+    // Update price when movie changes
+    movie.addEventListener("change", updateSummary);
+
+
+    function bookTickets() {
+
+        const selectedSeats =
+            document.querySelectorAll(".seat.selected");
+
+        if (selectedSeats.length === 0) {
+            alert("Please select at least one seat!");
+            return;
+        }
+
+        const seatNumbers = [];
+
+        selectedSeats.forEach(seat => {
+            seatNumbers.push(seat.dataset.seat);
+        });
+
+        alert(
+            "🎉 Booking Confirmed!\n\n" +
+            "Seats: " + seatNumbers.join(", ") +
+            "\nTotal: " + total.textContent
+        );
+    }
+
+</script>
+
+</body>
+</html>
